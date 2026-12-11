@@ -12,8 +12,8 @@ const scene=new T.Scene(),camera=new T.OrthographicCamera(-.9,.9,.9,-.9,.01,20);
 scene.add(new T.HemisphereLight(0xffffff,0x9b9086,2));
 const light=new T.DirectionalLight(0xffffff,2.2);light.position.set(-2,4,3);light.castShadow=true;light.shadow.mapSize.set(1024,1024);Object.assign(light.shadow.camera,{left:-1.5,right:1.5,top:1.5,bottom:-1.5,near:.1,far:10});scene.add(light);
 const geo=new T.BoxGeometry(1,1,1),mat=new T.MeshStandardMaterial({roughness:.85}),dummy=new T.Object3D(),color=new T.Color();
-let mesh,decor,signature='',start=[],end=[],extra=[],angle=.78,zoom=1,drag=null;
-const fallback=draw;
+let mesh,decor,particles,signature='',start=[],end=[],extra=[],angle=.78,zoom=1,drag=null;
+const fallback=draw;let lastMatrix=null,lastPalette='',clock=0;const inkColor=new T.Color();
 function rebuild(){
  const p=themes[theme],n=matrix.length;
  start=[];end=[];extra=[];
@@ -36,15 +36,20 @@ draw=function(){
  if(!matrix.length)return;
  if(progress>=.999){fallback();return}
  try{
- const key=theme+'|'+themes[theme].join('|')+'|'+matrix.map(r=>r.map(Number).join('')).join('');
- if(key!==signature){rebuild();signature=key}
+ const key=theme+'|'+themes[theme].join('|');
+ if(key!==lastPalette||matrix!==lastMatrix){rebuild();lastPalette=key;lastMatrix=matrix}
+ inkColor.set($('ink').value);
  const t=progress*progress*(3-2*progress),lerp=T.MathUtils.lerp,q=1.5/(matrix.length+8);
  camera.zoom=lerp(zoom,1.18,t);camera.updateProjectionMatrix();
  const elevation=lerp(.58,Math.PI/2-.0001,t),az=lerp(angle,0,t);
  camera.position.set(3*Math.cos(elevation)*Math.sin(az),3*Math.sin(elevation),3*Math.cos(elevation)*Math.cos(az));camera.lookAt(0,lerp(.32,0,t),0);
- for(let i=0;i<start.length;i++){const a=start[i],b=end[i];put(mesh,i,lerp(a.x,b.x,t),lerp(a.y,b.y,t),lerp(a.z,b.z,t),lerp(a.s,q,t),lerp(a.s,.006,t),color.set(a.c).lerp(new T.Color($('ink').value),t))}
+ for(let i=0;i<start.length;i++){const a=start[i],b=end[i];put(mesh,i,lerp(a.x+Math.sin(clock*1.5+a.y*8)*.008*a.y,b.x,t),lerp(a.y,b.y,t),lerp(a.z,b.z,t),lerp(a.s,q,t),lerp(a.s,.006,t),color.set(a.c).lerp(inkColor,t))}
  for(let i=0;i<extra.length;i++){const a=extra[i],s=Math.max(.00001,1-t);put(decor,i,a.x,a.y*s,a.z,a.s*s,a.h*s,a.c)}
  for(const m of [mesh,decor]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
+ if(!particles){particles=new T.InstancedMesh(geo,mat,72);particles.frustumCulled=false;scene.add(particles)}
+ const weather=$('weather')?.value||'auto',kind=weather==='auto'?(theme==='Winter'?'snow':theme==='Autumn'?'rain':'leaves'):weather;
+ particles.visible=kind!=='off'&&t<.95;
+ if(particles.visible){for(let i=0;i<72;i++){const speed=kind==='rain'?.95:kind==='snow'?.12:.20,phase=(rng(i+3100)+clock*speed)%1,x=(rng(i+4200)-.5)*1.25+Math.sin(clock+i)*.045,z=(rng(i+5300)-.5)*1.25,y=1.15*(1-phase);const size=(kind==='rain'?.004:.012)*(1-t);put(particles,i,x,y,z,size,kind==='rain'?size*9:size,kind==='snow'?'#dce8ef':kind==='rain'?'#a8c6d4':themes[theme][i%2])}particles.instanceMatrix.needsUpdate=true;particles.instanceColor.needsUpdate=true}
  renderer.render(scene,camera);ctx.drawImage(renderer.domElement,0,0,canvas.width,canvas.height);
  }catch(e){draw=fallback;fallback();$('status').textContent='3D renderer unavailable; using Canvas fallback.'}
 };
@@ -55,4 +60,6 @@ canvas.addEventListener('pointercancel',()=>drag=null);
 const controls=document.createElement('div');controls.style.cssText='display:flex;gap:8px;justify-content:center;margin-top:8px';
 for(const [label,fn] of [['Rotate left',()=>angle-=.3],['Rotate right',()=>angle+=.3],['Zoom −',()=>zoom=Math.max(.75,zoom-.1)],['Zoom +',()=>zoom=Math.min(1.3,zoom+.1)]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='font-size:12px;padding:8px';b.onclick=()=>{if(!recording&&progress===0){fn();draw()}};controls.append(b)}
 canvas.after(controls);draw();
+let lastTick=0;function idle(now){requestAnimationFrame(idle);if(document.hidden||recording||progress!==0||raf||draw===fallback||now-lastTick<50)return;const motion=$('motion');if(!motion?.checked)return;clock=now/1000;if($('orbit')?.checked&&!drag)angle+=.004;lastTick=now;draw()}requestAnimationFrame(idle);
+for(const id of ['weather','motion','orbit'])$(id)?.addEventListener('change',()=>draw());
 })();
