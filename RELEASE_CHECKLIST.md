@@ -10,4 +10,4 @@
 - [ ] Confirm browser-specific video support and documented fallback behavior.
 - [ ] Verify release notes and tag against the qualified commit.
 
-Prior evidence: 0.9.3 cross-browser CI passed; RC2 source and runtime audit jobs passed. Exact RC3 evidence is required. CDN byte comparison is now automated, but runtime SRI enforcement and license approval are still separate gates.
+Prior evidence: RC2 all five jobs passed; RC3 CDN byte comparison and runtime audit passed; RC4 source and dependency jobs passed at last observation. RC4 introduced browser SRI; RC5 adds CI verification of SRI attributes. Exact RC5 evidence, independent license review and maintainer license approval remain required.
