@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.0-rc2
+Pinned dependency inventory, runtime advisory audit, non-persistent CI checkout credentials and privacy regression tests. CDN integrity and independent license review remain pending.
+
 ## 1.0.0-rc1
 Feature freeze candidate: restricted resource policy, share provenance and fragment validation, stale animation cancellation, logo race protection, release checklist.
 
