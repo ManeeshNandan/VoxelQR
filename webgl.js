@@ -53,17 +53,20 @@ draw=function(){
  renderer.setClearColor($('art-bg')?.value||'#ffffff',1);renderer.render(scene,camera);ctx.drawImage(renderer.domElement,0,0,canvas.width,canvas.height);
  }catch(e){draw=fallback;fallback();$('status').textContent='3D renderer unavailable; using Canvas fallback.'}
 };
-canvas.addEventListener('pointerdown',e=>{if(progress===0&&!recording)drag={x:e.clientX,angle,moved:false}});
-canvas.addEventListener('pointermove',e=>{if(!drag||progress!==0)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>5)drag.moved=true;if(drag.moved){angle=drag.angle-dx*.009;draw()}});
-window.addEventListener('pointerup',()=>{if(drag?.moved){canvas.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault()},{capture:true,once:true});}drag=null});
-canvas.addEventListener('pointercancel',()=>drag=null);
-const controls=document.createElement('div');controls.style.cssText='display:flex;gap:8px;justify-content:center;margin-top:8px';
-for(const [label,fn] of [['Rotate left',()=>angle-=.3],['Rotate right',()=>angle+=.3],['Zoom −',()=>zoom=Math.max(.75,zoom-.1)],['Zoom +',()=>zoom=Math.min(1.3,zoom+.1)]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='font-size:12px;padding:8px';b.onclick=()=>{if(!recording&&progress===0){fn();draw()}};controls.append(b)}
+const fingers=new Map();let pinch=null,suppressClick=false;
+canvas.style.touchAction='none';
+canvas.addEventListener('pointerdown',e=>{if(progress!==0||recording)return;canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===1)drag={x:e.clientX,angle,moved:false};if(fingers.size===2){const [a,b]=[...fingers.values()];pinch={distance:Math.hypot(a.x-b.x,a.y-b.y),zoom};suppressClick=true}});
+canvas.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId)||progress!==0)return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2&&pinch){const [a,b]=[...fingers.values()];zoom=Math.max(.65,Math.min(1.5,pinch.zoom*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(1,pinch.distance)));draw();return}if(drag&&!pinch){const dx=e.clientX-drag.x;if(Math.abs(dx)>5){drag.moved=true;suppressClick=true}if(drag.moved){angle=drag.angle-dx*.009;draw()}}});
+function release(e){fingers.delete(e.pointerId);if(!fingers.size){drag=null;pinch=null;setTimeout(()=>{suppressClick=false},350)}else drag=null}
+canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
+canvas.addEventListener('click',e=>{if(suppressClick){e.stopImmediatePropagation();e.preventDefault();suppressClick=false}},{capture:true});
+const controls=document.createElement('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px';
+for(const [label,fn] of [['Reset view',()=>{angle=.78;zoom=1}],['Rotate left',()=>angle-=.3],['Rotate right',()=>angle+=.3],['Zoom −',()=>zoom=Math.max(.75,zoom-.1)],['Zoom +',()=>zoom=Math.min(1.3,zoom+.1)]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='font-size:12px;padding:8px';b.onclick=()=>{if(!recording&&progress===0){fn();draw()}};controls.append(b)}
 canvas.after(controls);draw();
 window.voxelArtwork=function(size,transparent){if(draw===fallback||!matrix.length)throw Error('WebGL artwork export unavailable');const max=renderer.capabilities.maxTextureSize;if(size>max)throw Error('Resolution exceeds GPU limit');const old=progress;try{progress=0;draw();if(draw===fallback)throw Error('WebGL rendering failed');renderer.setSize(size,size,false);renderer.setClearColor($('art-bg').value,transparent?0:1);renderer.render(scene,camera);const out=document.createElement('canvas');out.width=out.height=size;out.getContext('2d').drawImage(renderer.domElement,0,0);return out;}finally{renderer.setSize(canvas.width,canvas.height,false);progress=old;draw()}};
 window.voxelModel=function(){if(draw===fallback||!matrix.length)throw Error('WebGL model unavailable');const old=progress;try{progress=0;draw();if(draw===fallback)throw Error('WebGL rendering failed');return [...start.map(a=>({...a,h:a.s})),...extra].map(a=>({...a}));}finally{progress=old;draw()}};
 $('art-bg')?.addEventListener('input',()=>draw());
 
-let lastTick=0;function idle(now){requestAnimationFrame(idle);if(document.hidden||recording||progress!==0||raf||draw===fallback||now-lastTick<50)return;const motion=$('motion');if(!motion?.checked)return;clock=now/1000;if($('orbit')?.checked&&!drag)angle+=.004;lastTick=now;draw()}requestAnimationFrame(idle);
+let lastTick=0;function idle(now){requestAnimationFrame(idle);if(document.hidden||recording||progress!==0||raf||draw===fallback||now-lastTick<50)return;const motion=$('motion');if(matchMedia('(prefers-reduced-motion: reduce)').matches||(!motion?.checked&&!$('orbit')?.checked))return;clock=now/1000;if($('orbit')?.checked&&!drag&&!pinch)angle+=.004;lastTick=now;draw()}requestAnimationFrame(idle);
 for(const id of ['weather','motion','orbit'])$(id)?.addEventListener('change',()=>draw());
 })();
