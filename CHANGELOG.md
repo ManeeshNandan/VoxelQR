@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.0-rc3
+Compare CDN assets byte-for-byte against pinned npm distributions in CI, log SHA-384 digests, use original QR generator distribution and synchronize package/version metadata. Browser-enforced SRI remains pending.
+
 ## 1.0.0-rc2
 Pinned dependency inventory, runtime advisory audit, non-persistent CI checkout credentials and privacy regression tests. CDN integrity and independent license review remain pending.
 
