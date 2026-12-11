@@ -2,9 +2,12 @@
 
 [Open the studio](https://maneeshnandan.github.io/VoxelQR/) · [CI results](https://github.com/ManeeshNandan/VoxelQR/actions)
 
-Development version 0.9.2 — stabilization candidate.
+Development version 0.9.3 — stabilization candidate.
 
 Browser-based artistic QR studio. Enter a website URL, text, email, telephone number or Wi-Fi configuration, select a voxel scene, and transform it into a conventional QR code. Eleven scene themes, PNG/JPG/SVG QR export, PNG artwork, and WebM morph export on compatible browsers.
+
+## Version 0.9.3
+Cross-browser CI projects for Chromium, Firefox and mobile-emulated WebKit. Firefox and WebKit run core QR, raster/SVG, GIF and UI tests; Chromium retains the full WebGL and video suite. Improved download anchor compatibility, clipboard fallback and image decoding fallback. Mobile WebKit emulation is not physical iOS Safari qualification. New CI results remain subject to verification.
 
 ## Version 0.9.2
 Previous 0.9.1 source and Chromium jobs passed. Expanded tests decode the actual PNG/JPEG/SVG downloads, decode GIF and supported video formats with FFmpeg, check native artwork dimensions and transparent alpha, and inspect GLB headers and buffer bounds. Software WebGL is enabled for CI. GLB viewer interoperability, physical QR scans and real device performance remain pending. FFmpeg must be installed for local browser tests. New tests require successful CI before qualification.
