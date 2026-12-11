@@ -1,0 +1,58 @@
+// Optional WebGL renderer; the existing 2D canvas remains the export surface.
+(function(){
+if(!window.THREE)return;
+const T=window.THREE;
+let renderer;
+try{renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});}catch(e){return}
+renderer.setSize(canvas.width,canvas.height,false);
+renderer.setClearColor(0xffffff);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=T.PCFSoftShadowMap;
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-.9,.9,.9,-.9,.01,20);
+scene.add(new T.HemisphereLight(0xffffff,0x9b9086,2));
+const light=new T.DirectionalLight(0xffffff,2.2);light.position.set(-2,4,3);light.castShadow=true;light.shadow.mapSize.set(1024,1024);Object.assign(light.shadow.camera,{left:-1.5,right:1.5,top:1.5,bottom:-1.5,near:.1,far:10});scene.add(light);
+const geo=new T.BoxGeometry(1,1,1),mat=new T.MeshStandardMaterial({roughness:.85}),dummy=new T.Object3D(),color=new T.Color();
+let mesh,decor,signature='',start=[],end=[],extra=[],angle=.78,zoom=1,drag=null;
+const fallback=draw;
+function rebuild(){
+ const p=themes[theme],n=matrix.length;
+ start=[];end=[];extra=[];
+ const add=(x,y,z,s,c,h=s)=>extra.push({x,y,z,s,h,c});
+ add(0,-.045,0,1.16,'#bcb6aa',.08);
+ for(let r=0;r<19;r++)for(let c=0;c<19;c++){let x=(c-9)*.06,z=(r-9)*.06,a=rng(r*19+c+500);add(x,.002,z,.059,['#ddd9d0','#ece9e2','#c9c7bf'][Math.floor(a*3)],.009);if(a>.85&&Math.max(Math.abs(x),Math.abs(z))>.36)add(x,.025,z,.012,theme==='Autumn'?'#bd9a47':'#7a964a',.05);}
+ const tree=!['Cyberpunk','Galaxy'].includes(theme);
+ if(tree){for(let j=0;j<15;j++)add(Math.sin(j*.4)*.012,j*.035+.02,0,.075-j*.002,p[2],.043);for(let j=0;j<5;j++)for(let k=0;k<7;k++){const a=j*2.4,u=k/7;add(Math.cos(a)*u*.22,.32+u*.19,Math.sin(a)*u*.22,.045,p[2]);}}
+ const count=voxels.length, foliage=Math.max(1200,count);
+ for(let i=0;i<foliage;i++){const v=voxels[i%count],a=rng(i+22)*Math.PI*2,b=rng(i+900)*2-1,r=Math.cbrt(rng(i+1900)),l=i%5,la=l*2.4;let x=v.x,y=v.z,z=v.y;
+ if(tree){const w=theme==='Winter'?.20:.25;x=Math.cos(la)*.12+Math.cos(a)*Math.sqrt(1-b*b)*r*w;z=Math.sin(la)*.12+Math.sin(a)*Math.sqrt(1-b*b)*r*w;y=.57+b*r*.18+(l===0?.10:0);}
+ const o={x,y,z,s:tree?.032:.045,c:p[i%2]};if(i<count){start.push(o);end.push({x:(v.c-(n-1)/2)*1.5/(n+8),y:.02,z:(v.r-(n-1)/2)*1.5/(n+8)})}else if(tree)add(x,y,z,o.s,o.c);
+ }
+ for(const m of [mesh,decor])if(m){scene.remove(m);m.dispose();}
+ mesh=new T.InstancedMesh(geo,mat,start.length);decor=new T.InstancedMesh(geo,mat,extra.length);
+ for(const m of [mesh,decor]){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
+}
+function put(m,i,x,y,z,s,h,c){dummy.position.set(x,y,z);dummy.scale.set(s,h,s);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,color.set(c))}
+draw=function(){
+ if(!matrix.length)return;
+ if(progress>=.999){fallback();return}
+ try{
+ const key=theme+'|'+themes[theme].join('|')+'|'+matrix.map(r=>r.map(Number).join('')).join('');
+ if(key!==signature){rebuild();signature=key}
+ const t=progress*progress*(3-2*progress),lerp=T.MathUtils.lerp,q=1.5/(matrix.length+8);
+ camera.zoom=lerp(zoom,1.18,t);camera.updateProjectionMatrix();
+ const elevation=lerp(.58,Math.PI/2-.0001,t),az=lerp(angle,0,t);
+ camera.position.set(3*Math.cos(elevation)*Math.sin(az),3*Math.sin(elevation),3*Math.cos(elevation)*Math.cos(az));camera.lookAt(0,lerp(.32,0,t),0);
+ for(let i=0;i<start.length;i++){const a=start[i],b=end[i];put(mesh,i,lerp(a.x,b.x,t),lerp(a.y,b.y,t),lerp(a.z,b.z,t),lerp(a.s,q,t),lerp(a.s,.006,t),color.set(a.c).lerp(new T.Color($('ink').value),t))}
+ for(let i=0;i<extra.length;i++){const a=extra[i],s=Math.max(.00001,1-t);put(decor,i,a.x,a.y*s,a.z,a.s*s,a.h*s,a.c)}
+ for(const m of [mesh,decor]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
+ renderer.render(scene,camera);ctx.drawImage(renderer.domElement,0,0,canvas.width,canvas.height);
+ }catch(e){draw=fallback;fallback();$('status').textContent='3D renderer unavailable; using Canvas fallback.'}
+};
+canvas.addEventListener('pointerdown',e=>{if(progress===0&&!recording)drag={x:e.clientX,angle,moved:false}});
+canvas.addEventListener('pointermove',e=>{if(!drag||progress!==0)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>5)drag.moved=true;if(drag.moved){angle=drag.angle-dx*.009;draw()}});
+window.addEventListener('pointerup',()=>{if(drag?.moved){canvas.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault()},{capture:true,once:true});}drag=null});
+canvas.addEventListener('pointercancel',()=>drag=null);
+const controls=document.createElement('div');controls.style.cssText='display:flex;gap:8px;justify-content:center;margin-top:8px';
+for(const [label,fn] of [['Rotate left',()=>angle-=.3],['Rotate right',()=>angle+=.3],['Zoom −',()=>zoom=Math.max(.75,zoom-.1)],['Zoom +',()=>zoom=Math.min(1.3,zoom+.1)]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='font-size:12px;padding:8px';b.onclick=()=>{if(!recording&&progress===0){fn();draw()}};controls.append(b)}
+canvas.after(controls);draw();
+})();
