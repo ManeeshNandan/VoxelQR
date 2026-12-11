@@ -2,9 +2,12 @@
 
 [Open the studio](https://maneeshnandan.github.io/VoxelQR/) · [CI results](https://github.com/ManeeshNandan/VoxelQR/actions)
 
-Development version 0.9.1 — stabilization candidate.
+Development version 0.9.2 — stabilization candidate.
 
 Browser-based artistic QR studio. Enter a website URL, text, email, telephone number or Wi-Fi configuration, select a voxel scene, and transform it into a conventional QR code. Eleven scene themes, PNG/JPG/SVG QR export, PNG artwork, and WebM morph export on compatible browsers.
+
+## Version 0.9.2
+Previous 0.9.1 source and Chromium jobs passed. Expanded tests decode the actual PNG/JPEG/SVG downloads, decode GIF and supported video formats with FFmpeg, check native artwork dimensions and transparent alpha, and inspect GLB headers and buffer bounds. Software WebGL is enabled for CI. GLB viewer interoperability, physical QR scans and real device performance remain pending. FFmpeg must be installed for local browser tests. New tests require successful CI before qualification.
 
 ## Version 0.9.1
 Pin CI to Ubuntu 24.04 to resolve the Playwright 1.51.1 runner incompatibility. Add PNG/JPG/SVG signature checks and GIF header, dimensions and trailer checks. Reject empty exports and handle video recorder errors. These checks are not full media decoding or physical scanner qualification.
