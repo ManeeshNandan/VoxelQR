@@ -1,6 +1,6 @@
 {
   "name": "voxelqr",
-  "version": "1.0.0-rc6",
+  "version": "1.0.0",
   "private": true,
   "dependencies": {
     "qrcode-generator": "1.4.4",
