@@ -10,10 +10,10 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-.9,.9,.9,-.9,.01,20);
 scene.add(new T.HemisphereLight(0xffffff,0x9b9086,2));
-const light=new T.DirectionalLight(0xffffff,2.2);light.position.set(-2,4,3);light.castShadow=true;light.shadow.mapSize.set(1024,1024);Object.assign(light.shadow.camera,{left:-1.5,right:1.5,top:1.5,bottom:-1.5,near:.1,far:10});scene.add(light);
+const light=new T.DirectionalLight(0xffffff,2.2);light.position.set(-2,4,3);light.castShadow=true;light.shadow.mapSize.set(matchMedia('(pointer: coarse)').matches?512:1024,matchMedia('(pointer: coarse)').matches?512:1024);Object.assign(light.shadow.camera,{left:-1.5,right:1.5,top:1.5,bottom:-1.5,near:.1,far:10});scene.add(light);
 const geo=new T.BoxGeometry(1,1,1),mat=new T.MeshStandardMaterial({roughness:.85}),dummy=new T.Object3D(),color=new T.Color();
 let mesh,decor,particles,signature='',start=[],end=[],extra=[],angle=.78,zoom=1,drag=null;
-const fallback=draw;let lastMatrix=null,lastPalette='',clock=0;const inkColor=new T.Color();
+const fallback=draw;renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();draw=fallback;fallback();$('status').textContent='Graphics context lost; using Canvas fallback.'});let lastMatrix=null,lastPalette='',clock=0;const inkColor=new T.Color();
 function rebuild(){
  const p=themes[theme],n=matrix.length;
  start=[];end=[];extra=[];
@@ -22,9 +22,9 @@ function rebuild(){
  for(let r=0;r<19;r++)for(let c=0;c<19;c++){let x=(c-9)*.06,z=(r-9)*.06,a=rng(r*19+c+500);add(x,.002,z,.059,['#ddd9d0','#ece9e2','#c9c7bf'][Math.floor(a*3)],.009);if(a>.85&&Math.max(Math.abs(x),Math.abs(z))>.36)add(x,.025,z,.012,theme==='Autumn'?'#bd9a47':'#7a964a',.05);}
  const tree=!['Cyberpunk','Galaxy','Heart','Castle','Pyramid','Flower'].includes(theme);
  if(tree){for(let j=0;j<15;j++)add(Math.sin(j*.4)*.012,j*.035+.02,0,.075-j*.002,p[2],.043);for(let j=0;j<5;j++)for(let k=0;k<7;k++){const a=j*2.4,u=k/7;add(Math.cos(a)*u*.22,.32+u*.19,Math.sin(a)*u*.22,.045,p[2]);}}
- const count=voxels.length, foliage=Math.max(1200,count);
+ const count=voxels.length, foliage=Math.max(matchMedia('(pointer: coarse)').matches?900:1500,count);
  for(let i=0;i<foliage;i++){const v=voxels[i%count],a=rng(i+22)*Math.PI*2,b=rng(i+900)*2-1,r=Math.cbrt(rng(i+1900)),l=i%5,la=l*2.4;let x=v.x,y=v.z,z=v.y;
- if(tree){const w=theme==='Winter'?.20:.25;x=Math.cos(la)*.12+Math.cos(a)*Math.sqrt(1-b*b)*r*w;z=Math.sin(la)*.12+Math.sin(a)*Math.sqrt(1-b*b)*r*w;y=.57+b*r*.18+(l===0?.10:0);}
+ if(tree){const w=theme==='Winter'?.20:.25;x=Math.cos(la)*.15+Math.cos(a)*Math.sqrt(1-b*b)*r*w;z=Math.sin(la)*.15+Math.sin(a)*Math.sqrt(1-b*b)*r*w;y=.57+b*r*.18+(l===0?.10:0);if(theme==='Winter'){y=.19+rng(i+500)*.65;const width=.38*(1-(y-.19)/.75);x=Math.cos(a)*rad*width;z=Math.sin(a)*rad*width;}}
  const o={x,y,z,s:tree?.032:.045,c:tree?p[i%2]:v.color};if(i<count){start.push(o);end.push({x:(v.c-(n-1)/2)*1.5/(n+8),y:.02,z:(v.r-(n-1)/2)*1.5/(n+8)})}else add(x,y,z,o.s,o.c);
  }
  for(const m of [mesh,decor])if(m){scene.remove(m);m.dispose();}
@@ -48,7 +48,7 @@ draw=function(){
  for(const m of [mesh,decor]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
  if(!particles){particles=new T.InstancedMesh(geo,mat,72);particles.frustumCulled=false;scene.add(particles)}
  const weather=$('weather')?.value||'auto',kind=weather==='auto'?(theme==='Winter'?'snow':theme==='Autumn'?'rain':'leaves'):weather;
- particles.visible=kind!=='off'&&t<.95;
+ particles.visible=kind!=='off'&&t<.95&&$('motion')?.checked;
  if(particles.visible){for(let i=0;i<72;i++){const speed=kind==='rain'?.95:kind==='snow'?.12:.20,phase=(rng(i+3100)+clock*speed)%1,x=(rng(i+4200)-.5)*1.25+Math.sin(clock+i)*.045,z=(rng(i+5300)-.5)*1.25,y=1.15*(1-phase);const size=(kind==='rain'?.004:.012)*(1-t);put(particles,i,x,y,z,size,kind==='rain'?size*9:size,kind==='snow'?'#dce8ef':kind==='rain'?'#a8c6d4':themes[theme][i%2])}particles.instanceMatrix.needsUpdate=true;particles.instanceColor.needsUpdate=true}
  renderer.setClearColor($('art-bg')?.value||'#ffffff',1);renderer.render(scene,camera);ctx.drawImage(renderer.domElement,0,0,canvas.width,canvas.height);
  }catch(e){draw=fallback;fallback();$('status').textContent='3D renderer unavailable; using Canvas fallback.'}
@@ -67,6 +67,6 @@ window.voxelArtwork=function(size,transparent){if(draw===fallback||!matrix.lengt
 window.voxelModel=function(){if(draw===fallback||!matrix.length)throw Error('WebGL model unavailable');const old=progress;try{progress=0;draw();if(draw===fallback)throw Error('WebGL rendering failed');return [...start.map(a=>({...a,h:a.s})),...extra].map(a=>({...a}));}finally{progress=old;draw()}};
 $('art-bg')?.addEventListener('input',()=>draw());
 
-let lastTick=0;function idle(now){requestAnimationFrame(idle);if(document.hidden||recording||progress!==0||raf||draw===fallback||now-lastTick<50)return;const motion=$('motion');if(matchMedia('(prefers-reduced-motion: reduce)').matches||(!motion?.checked&&!$('orbit')?.checked))return;clock=now/1000;if($('orbit')?.checked&&!drag&&!pinch)angle+=.004;lastTick=now;draw()}requestAnimationFrame(idle);
+let lastTick=0;function idle(now){requestAnimationFrame(idle);if(document.hidden||recording||progress!==0||raf||draw===fallback||now-lastTick<50)return;const motion=$('motion');if(matchMedia('(prefers-reduced-motion: reduce)').matches||(!motion?.checked&&!$('orbit')?.checked))return;if(motion?.checked)clock=now/1000;if($('orbit')?.checked&&!drag&&!pinch)angle+=.004;lastTick=now;draw()}requestAnimationFrame(idle);
 for(const id of ['weather','motion','orbit'])$(id)?.addEventListener('change',()=>draw());
 })();
