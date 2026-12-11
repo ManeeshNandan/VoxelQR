@@ -2,6 +2,9 @@
 
 Browser-based artistic QR studio. Enter a website URL, text, email, telephone number or Wi-Fi configuration, select a voxel scene, and transform it into a conventional QR code. Eleven scene themes, PNG/JPG/SVG QR export, PNG artwork, and WebM morph export on compatible browsers.
 
+## Version 0.8
+SMS and vCard payloads, pinch zoom, pointer-captured rotation, reset camera, dark mode, expanded preview, selectable morph duration, additional share settings and UTF-8 encoder selection. Tests cover the new payload types. Expanded preview uses a CSS overlay instead of browser fullscreen for mobile compatibility. Browser and export qualification remain pending.
+
 ## Version 0.7
 Five payload types, local raster logo overlays, refined responsive controls and Node payload tests. Run `node --test tests/*.test.cjs`. GitHub Actions checks syntax and payload tests. Logo overlays require scanner validation; SVG logo export is unsupported. Share links support URL designs only and omit logos. Do not share QR images containing private credentials with untrusted recipients.
 
