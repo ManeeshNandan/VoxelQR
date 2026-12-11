@@ -25,6 +25,8 @@ jobs:
           node-version: '22'
       - run: npm install --package-lock-only --ignore-scripts --no-audit
       - run: npm audit --omit=dev --audit-level=high
+      - run: npm install --omit=dev --ignore-scripts --no-audit
+      - run: node scripts/verify-dependencies.cjs
   browser:
     strategy:
       fail-fast: false
