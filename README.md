@@ -2,9 +2,12 @@
 
 [Open the studio](https://maneeshnandan.github.io/VoxelQR/) · [CI results](https://github.com/ManeeshNandan/VoxelQR/actions)
 
-Development version 0.9.0 — stabilization candidate.
+Development version 0.9.1 — stabilization candidate.
 
 Browser-based artistic QR studio. Enter a website URL, text, email, telephone number or Wi-Fi configuration, select a voxel scene, and transform it into a conventional QR code. Eleven scene themes, PNG/JPG/SVG QR export, PNG artwork, and WebM morph export on compatible browsers.
+
+## Version 0.9.1
+Pin CI to Ubuntu 24.04 to resolve the Playwright 1.51.1 runner incompatibility. Add PNG/JPG/SVG signature checks and GIF header, dimensions and trailer checks. Reject empty exports and handle video recorder errors. These checks are not full media decoding or physical scanner qualification.
 
 ## Version 0.9
 UTF-8 encoding, stale QR clearing after failed generation, raster export sample validation, video final-frame hold, WebGL context-loss fallback, lower mobile shadow resolution and improved winter tree geometry. Playwright Chromium smoke tests cover QR generation and decoding, three static downloads, Unicode, invalid input and mobile UI. Run `npm install --no-save --package-lock=false @playwright/test@1.51.1`, `npx playwright install chromium`, then `npx playwright test`. Tests are not evidence of passing until CI succeeds. Physical scans and other export formats still require qualification.
