@@ -3,7 +3,7 @@
 if(!window.THREE)return;
 const T=window.THREE;
 let renderer;
-try{renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});}catch(e){return}
+try{renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});}catch(e){return}
 renderer.setSize(canvas.width,canvas.height,false);
 renderer.setClearColor(0xffffff);
 renderer.shadowMap.enabled=true;
@@ -25,7 +25,7 @@ function rebuild(){
  const count=voxels.length, foliage=Math.max(1200,count);
  for(let i=0;i<foliage;i++){const v=voxels[i%count],a=rng(i+22)*Math.PI*2,b=rng(i+900)*2-1,r=Math.cbrt(rng(i+1900)),l=i%5,la=l*2.4;let x=v.x,y=v.z,z=v.y;
  if(tree){const w=theme==='Winter'?.20:.25;x=Math.cos(la)*.12+Math.cos(a)*Math.sqrt(1-b*b)*r*w;z=Math.sin(la)*.12+Math.sin(a)*Math.sqrt(1-b*b)*r*w;y=.57+b*r*.18+(l===0?.10:0);}
- const o={x,y,z,s:tree?.032:.045,c:p[i%2]};if(i<count){start.push(o);end.push({x:(v.c-(n-1)/2)*1.5/(n+8),y:.02,z:(v.r-(n-1)/2)*1.5/(n+8)})}else add(x,y,z,o.s,o.c);
+ const o={x,y,z,s:tree?.032:.045,c:tree?p[i%2]:v.color};if(i<count){start.push(o);end.push({x:(v.c-(n-1)/2)*1.5/(n+8),y:.02,z:(v.r-(n-1)/2)*1.5/(n+8)})}else add(x,y,z,o.s,o.c);
  }
  for(const m of [mesh,decor])if(m){scene.remove(m);m.dispose();}
  mesh=new T.InstancedMesh(geo,mat,start.length);decor=new T.InstancedMesh(geo,mat,extra.length);
@@ -50,7 +50,7 @@ draw=function(){
  const weather=$('weather')?.value||'auto',kind=weather==='auto'?(theme==='Winter'?'snow':theme==='Autumn'?'rain':'leaves'):weather;
  particles.visible=kind!=='off'&&t<.95;
  if(particles.visible){for(let i=0;i<72;i++){const speed=kind==='rain'?.95:kind==='snow'?.12:.20,phase=(rng(i+3100)+clock*speed)%1,x=(rng(i+4200)-.5)*1.25+Math.sin(clock+i)*.045,z=(rng(i+5300)-.5)*1.25,y=1.15*(1-phase);const size=(kind==='rain'?.004:.012)*(1-t);put(particles,i,x,y,z,size,kind==='rain'?size*9:size,kind==='snow'?'#dce8ef':kind==='rain'?'#a8c6d4':themes[theme][i%2])}particles.instanceMatrix.needsUpdate=true;particles.instanceColor.needsUpdate=true}
- renderer.render(scene,camera);ctx.drawImage(renderer.domElement,0,0,canvas.width,canvas.height);
+ renderer.setClearColor($('art-bg')?.value||'#ffffff',1);renderer.render(scene,camera);ctx.drawImage(renderer.domElement,0,0,canvas.width,canvas.height);
  }catch(e){draw=fallback;fallback();$('status').textContent='3D renderer unavailable; using Canvas fallback.'}
 };
 canvas.addEventListener('pointerdown',e=>{if(progress===0&&!recording)drag={x:e.clientX,angle,moved:false}});
@@ -60,6 +60,10 @@ canvas.addEventListener('pointercancel',()=>drag=null);
 const controls=document.createElement('div');controls.style.cssText='display:flex;gap:8px;justify-content:center;margin-top:8px';
 for(const [label,fn] of [['Rotate left',()=>angle-=.3],['Rotate right',()=>angle+=.3],['Zoom −',()=>zoom=Math.max(.75,zoom-.1)],['Zoom +',()=>zoom=Math.min(1.3,zoom+.1)]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='font-size:12px;padding:8px';b.onclick=()=>{if(!recording&&progress===0){fn();draw()}};controls.append(b)}
 canvas.after(controls);draw();
+window.voxelArtwork=function(size,transparent){if(draw===fallback||!matrix.length)throw Error('WebGL artwork export unavailable');const max=renderer.capabilities.maxTextureSize;if(size>max)throw Error('Resolution exceeds GPU limit');const old=progress;try{progress=0;draw();if(draw===fallback)throw Error('WebGL rendering failed');renderer.setSize(size,size,false);renderer.setClearColor($('art-bg').value,transparent?0:1);renderer.render(scene,camera);const out=document.createElement('canvas');out.width=out.height=size;out.getContext('2d').drawImage(renderer.domElement,0,0);return out;}finally{renderer.setSize(canvas.width,canvas.height,false);progress=old;draw()}};
+window.voxelModel=function(){if(draw===fallback||!matrix.length)throw Error('WebGL model unavailable');const old=progress;try{progress=0;draw();if(draw===fallback)throw Error('WebGL rendering failed');return [...start.map(a=>({...a,h:a.s})),...extra].map(a=>({...a}));}finally{progress=old;draw()}};
+$('art-bg')?.addEventListener('input',()=>draw());
+
 let lastTick=0;function idle(now){requestAnimationFrame(idle);if(document.hidden||recording||progress!==0||raf||draw===fallback||now-lastTick<50)return;const motion=$('motion');if(!motion?.checked)return;clock=now/1000;if($('orbit')?.checked&&!drag)angle+=.004;lastTick=now;draw()}requestAnimationFrame(idle);
 for(const id of ['weather','motion','orbit'])$(id)?.addEventListener('change',()=>draw());
 })();
