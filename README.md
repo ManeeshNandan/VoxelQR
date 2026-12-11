@@ -1,9 +1,12 @@
 # VoxelQR
 
-Browser-based artistic QR studio. Paste an HTTP(S) URL, select a voxel scene, and transform it into a conventional QR code. Eleven scene themes, PNG/JPG/SVG QR export, PNG artwork, and WebM morph export on compatible browsers.
+Browser-based artistic QR studio. Enter a website URL, text, email, telephone number or Wi-Fi configuration, select a voxel scene, and transform it into a conventional QR code. Eleven scene themes, PNG/JPG/SVG QR export, PNG artwork, and WebM morph export on compatible browsers.
+
+## Version 0.7
+Five payload types, local raster logo overlays, refined responsive controls and Node payload tests. Run `node --test tests/*.test.cjs`. GitHub Actions checks syntax and payload tests. Logo overlays require scanner validation; SVG logo export is unsupported. Share links support URL designs only and omit logos. Do not share QR images containing private credentials with untrusted recipients.
 
 ## Version 0.6
-GIF morph (320 px, 25 frames, fixed 256-color palette), static GLB model, transparent and native-resolution artwork PNG via WebGL, configurable artwork background, and experimental rounded/circular/diamond QR modules. SVG retains square modules; validate styled raster QR before use. GPU limits and browser compatibility apply. Logo integration is not implemented.
+GIF morph (320 px, 25 frames, fixed 256-color palette), static GLB model, transparent and native-resolution artwork PNG via WebGL, configurable artwork background, and experimental rounded/circular/diamond QR modules. SVG retains square modules; validate styled raster QR before use. GPU limits and browser compatibility apply. Logo integration was added in 0.7.
 
 ## Version 0.5
 Heart, Castle, Pyramid and Flower sculptures; MP4 recording where supported by MediaRecorder; shareable design links containing the URL and palette in the fragment. Artwork can be upscaled to the selected export resolution (not native high-resolution rendering). The new sculpture themes require WebGL for their detailed appearance.
