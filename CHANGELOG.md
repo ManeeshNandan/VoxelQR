@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc5
+CI checks browser integrity attributes against verified package bytes and rejects unexpected external script counts. Synchronize release documentation and version metadata.
+
+## 1.0.0-rc4
+Enforce verified SHA-384 SRI on all three CDN scripts with anonymous cross-origin loading.
+
 ## 1.0.0-rc3
 Compare CDN assets byte-for-byte against pinned npm distributions in CI, log SHA-384 digests, use original QR generator distribution and synchronize package/version metadata. Browser-enforced SRI remains pending.
 
