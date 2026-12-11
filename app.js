@@ -8,11 +8,43 @@ function build(){const n=matrix.length;voxels=[];let k=0;for(let r=0;r<n;r++)for
 function shade(hex,f){return '#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('')}
 function poly(points,fill){ctx.fillStyle=fill;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}
 function flat(context,size,ink){const n=matrix.length,m=n+8,step=Math.floor(size/m),off=Math.floor((size-step*m)/2)+4*step;context.fillStyle='#fff';context.fillRect(0,0,size,size);context.fillStyle=ink;matrix.forEach((row,r)=>row.forEach((v,c)=>{if(v)context.fillRect(off+c*step,off+r*step,step,step)}))}
-function draw(){const W=canvas.width,n=matrix.length;if(!n)return;if(progress>.999){flat(ctx,W,$('ink').value);return}ctx.fillStyle='#fff';ctx.fillRect(0,0,W,W);const t=progress*progress*(3-2*progress),s=W*.72,center=W/2;const project=(x,y,z)=>[center+s*((x-y)*.707),W*.70+s*((x+y)*.38-z*.83)];poly([project(-.5,-.5,0),project(.5,-.5,0),project(.5,.5,0),project(-.5,.5,0)],'#e5e4df');const ordered=voxels.slice().sort((a,b)=>(a.x+a.y+a.z)-(b.x+b.y+b.z));for(const v of ordered){const [px,py]=project(v.x,v.y,v.z),q=W/(n+8),fx=center+(v.c-(n-1)/2)*q,fy=center+(v.r-(n-1)/2)*q,x=px+(fx-px)*t,y=py+(fy-py)*t,d=(1-t)*Math.max(4,24/Math.sqrt(n/21))+t*q/2;const h=d*(1-t)*.65,c=v.color;if(t>.85){ctx.fillStyle=$('ink').value;ctx.fillRect(x-d,y-d,d*2,d*2)}else{poly([[x-d,y],[x,y-h],[x+d,y],[x,y+h]],c);poly([[x-d,y],[x,y+h],[x,y+h+d],[x-d,y+d]],shade(c,.78));poly([[x,y+h],[x+d,y],[x+d,y+d],[x,y+h+d]],shade(c,.62));}}}
-function animate(){progress+=Math.sign(target-progress)*Math.min(.035,Math.abs(target-progress));draw();if(progress!==target)raf=requestAnimationFrame(animate);else raf=0}
+function drawLegacy(){const W=canvas.width,n=matrix.length;if(!n)return;if(progress>.999){flat(ctx,W,$('ink').value);return}ctx.fillStyle='#fff';ctx.fillRect(0,0,W,W);const t=progress*progress*(3-2*progress),s=W*.72,center=W/2;const project=(x,y,z)=>[center+s*((x-y)*.707),W*.70+s*((x+y)*.38-z*.83)];poly([project(-.5,-.5,0),project(.5,-.5,0),project(.5,.5,0),project(-.5,.5,0)],'#e5e4df');const ordered=voxels.slice().sort((a,b)=>(a.x+a.y+a.z)-(b.x+b.y+b.z));for(const v of ordered){const [px,py]=project(v.x,v.y,v.z),q=W/(n+8),fx=center+(v.c-(n-1)/2)*q,fy=center+(v.r-(n-1)/2)*q,x=px+(fx-px)*t,y=py+(fy-py)*t,d=(1-t)*Math.max(4,24/Math.sqrt(n/21))+t*q/2;const h=d*(1-t)*.65,c=v.color;if(t>.85){ctx.fillStyle=$('ink').value;ctx.fillRect(x-d,y-d,d*2,d*2)}else{poly([[x-d,y],[x,y-h],[x+d,y],[x,y+h]],c);poly([[x-d,y],[x,y+h],[x,y+h+d],[x-d,y+d]],shade(c,.78));poly([[x,y+h],[x+d,y],[x+d,y+d],[x,y+h+d]],shade(c,.62));}}}
+function animate(){progress+=Math.sign(target-progress)*Math.min(.018,Math.abs(target-progress));draw();if(progress!==target)raf=requestAnimationFrame(animate);else raf=0}
 function toggle(){if(recording||!matrix.length)return;target=target===1?0:1;$('morph').textContent=target?'Transform to artwork':'Transform to QR code';if(!raf)raf=requestAnimationFrame(animate)}
 function save(blob,name){if(!blob)throw Error('Export failed');const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
 function safeInk(){const h=$('ink').value;const rgb=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return (1.05/(.05+.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]))>=7?h:'#192c25'}
 async function exportFile(type){if(!matrix.length||recording)return;const ink=safeInk();if(ink!==$('ink').value){$('ink').value=ink;draw();$('status').textContent='Foreground darkened to improve contrast.'}const size=Number($('resolution').value),n=matrix.length;const name='voxelqr-'+theme.toLowerCase();if(type==='svg'){let d='';matrix.forEach((row,r)=>row.forEach((v,c)=>{if(v)d+='M'+(c+4)+' '+(r+4)+'h1v1h-1z'}));save(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(n+8)+' '+(n+8)+'" shape-rendering="crispEdges"><path fill="white" d="M0 0h'+(n+8)+'v'+(n+8)+'H0z"/><path fill="'+ink+'" d="'+d+'"/></svg>'],{type:'image/svg+xml'}),name+'.svg');return}if(type==='webm'){if(!canvas.captureStream||!window.MediaRecorder||!MediaRecorder.isTypeSupported('video/webm'))throw Error('WebM recording is not supported by this browser.');recording=true;const stream=canvas.captureStream(30);try{if(raf)cancelAnimationFrame(raf);raf=0;progress=target=0;draw();const rec=new MediaRecorder(stream,{mimeType:'video/webm'}),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};const done=new Promise((resolve,reject)=>{rec.onstop=resolve;rec.onerror=reject});rec.start();await new Promise(r=>setTimeout(r,500));target=1;animate();await new Promise(r=>setTimeout(r,2500));rec.stop();await done;save(new Blob(chunks,{type:'video/webm'}),name+'.webm')}finally{stream.getTracks().forEach(t=>t.stop());recording=false;$('morph').textContent='Transform to artwork'}return}const out=document.createElement('canvas');out.width=out.height=type==='art'?canvas.width:size;const c=out.getContext('2d');if(type==='art'){const old=progress;progress=0;draw();c.drawImage(canvas,0,0);progress=old;draw()}else flat(c,size,ink);const mime=type==='jpg'?'image/jpeg':'image/png';out.toBlob(b=>{if(b)save(b,name+'.'+(type==='jpg'?'jpg':'png'));else $('status').textContent='Export failed.'},mime,.98)}
 for(const key of Object.keys(themes)){const b=document.createElement('button');b.textContent=key;b.setAttribute('aria-pressed',String(key===theme));b.onclick=()=>{if(recording)return;theme=key;for(const el of $('themes').children)el.setAttribute('aria-pressed',String(el===b));build()};$('themes').append(b)}
 $('form').onsubmit=e=>{e.preventDefault();if(!recording)generate()};$('morph').onclick=canvas.onclick=toggle;$('ink').onchange=()=>{$('ink').value=safeInk();draw()};document.querySelectorAll('[data-export]').forEach(b=>b.onclick=()=>exportFile(b.dataset.export).catch(e=>$('status').textContent=e.message));if(typeof qrcode==='function')generate();else $('status').textContent='QR library could not load. Check your internet connection and reload.';
+
+function draw(){
+ const W=canvas.width,n=matrix.length;if(!n)return;
+ if(progress>.999){flat(ctx,W,$('ink').value);return}
+ const t=progress*progress*(3-2*progress),S=W*.66, pal=themes[theme];
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,W);
+ const P=(x,y,z)=>[W/2+(x-y)*S*.78,W*.67+(x+y)*S*.40-z*S*.9];
+ const mix=(a,b)=>a+(b-a)*t;
+ const items=[];
+ function cube(x,y,z,d,h,color,alpha=1){items.push({x,y,z,d,h,color,alpha})}
+ function render(v){const {x,y,z,d,h,color,alpha}=v;ctx.globalAlpha=alpha;const a=P(x-d/2,y-d/2,z+h),b=P(x+d/2,y-d/2,z+h),c=P(x+d/2,y+d/2,z+h),e=P(x-d/2,y+d/2,z+h),bl=P(x+d/2,y-d/2,z),cl=P(x+d/2,y+d/2,z),el=P(x-d/2,y+d/2,z);poly([e,c,cl,el],shade(color,.68));poly([b,c,cl,bl],shade(color,.83));poly([a,b,c,e],color);ctx.globalAlpha=1}
+ const base=1-t;
+ if(base>.01){
+ ctx.globalAlpha=base;const A=P(-.54,-.54,0),B=P(.54,-.54,0),C=P(.54,.54,0),D=P(-.54,.54,0);
+ poly([B,C,P(.54,.54,-.045),P(.54,-.54,-.045)],'#a8a49a');poly([D,C,P(.54,.54,-.045),P(-.54,.54,-.045)],'#bab5aa');poly([A,B,C,D],'#e4e1db');ctx.globalAlpha=1;
+ for(let i=0;i<19;i++)for(let j=0;j<19;j++){const x=(i-9)*.055,y=(j-9)*.055;const a=rng(i*19+j+6000);cube(x,y,0,.054,.005,['#e5e2db','#d1cec8','#efede8'][Math.floor(a*3)],base);if(a>.83 && (Math.abs(x)>.34||Math.abs(y)>.34))cube(x,y,.006,.015,.025+a*.035,theme==='Autumn'?'#b89a48':'#718e43',base);if(a<.12)cube(x,y,.007,.018,.006,pal[0],base)}
+ if(!['Cyberpunk','Galaxy'].includes(theme)){
+ for(let z=0;z<.55;z+=.035)cube(.013*Math.sin(z*12),0,z,.078-z*.065,.038,pal[2],base);
+ for(let j=0;j<5;j++){const a=j*2.4;for(let k=0;k<9;k++){const u=k/9;cube(Math.cos(a)*u*.25,Math.sin(a)*u*.25,.31+u*.22,.048-u*.022,.045,pal[2],base)}}
+ }
+ }
+ const tree=!['Cyberpunk','Galaxy'].includes(theme);
+ const count=Math.max(1,voxels.length);
+ if(tree&&base>.01){for(let i=0;i<1050;i++){const a=rng(i+811)*6.283,b=rng(i+1800)*2-1,r=Math.cbrt(rng(i+2600));const lobe=i%5,ang=lobe*2.4;const x=Math.cos(ang)*.13+Math.cos(a)*Math.sqrt(1-b*b)*r*.25,y=Math.sin(ang)*.13+Math.sin(a)*Math.sqrt(1-b*b)*r*.25,z=.56+b*r*.17+(lobe===0?.10:0);const d=.026+rng(i+4000)*.018;cube(x,y,z,d,d,pal[i%2],base)}}
+ items.sort((a,b)=>(a.x+a.y+a.z*.35)-(b.x+b.y+b.z*.35));for(const v of items)render(v);
+ const q=W/(n+8);
+ const order=voxels.slice().sort((a,b)=>(a.x+a.y+a.z*.35)-(b.x+b.y+b.z*.35));
+ for(let i=0;i<count;i++){const v=order[i],p=P(v.x,v.y,v.z),fx=W/2+(v.c-(n-1)/2)*q,fy=W/2+(v.r-(n-1)/2)*q;
+ const x=mix(p[0],fx),y=mix(p[1],fy),d=mix(Math.max(3,W*.010),q/2),h=d*(1-t)*.54;
+ if(t>.76){ctx.fillStyle=t>.94?$('ink').value:v.color;ctx.fillRect(x-d,y-d,d*2,d*2)}else{poly([[x-d,y],[x,y-h],[x+d,y],[x,y+h]],v.color);poly([[x-d,y],[x,y+h],[x,y+h+d],[x-d,y+d]],shade(v.color,.73));poly([[x,y+h],[x+d,y],[x+d,y+d],[x,y+h+d]],shade(v.color,.88))}
+ }
+}
