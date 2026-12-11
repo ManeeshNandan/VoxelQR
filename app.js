@@ -48,3 +48,7 @@ function draw(){
  if(t>.76){ctx.fillStyle=t>.94?$('ink').value:v.color;ctx.fillRect(x-d,y-d,d*2,d*2)}else{poly([[x-d,y],[x,y-h],[x+d,y],[x,y+h]],v.color);poly([[x-d,y],[x,y+h],[x,y+h+d],[x-d,y+d]],shade(v.color,.73));poly([[x,y+h],[x+d,y],[x+d,y+d],[x,y+h+d]],shade(v.color,.88))}
  }
 }
+
+const palettes=[['Pink','#d979a2','#f0b2cb'],['Purple','#8154b0','#b397db'],['Red','#bc4848','#e1766e'],['Gold','#bd812e','#e7b552'],['Blue','#437bb2','#8bb7e0'],['Silver','#9daeb8','#dce5eb']];
+const leafBox=$('leaf-colors');
+if(leafBox)for(const [name,a,b] of palettes){const button=document.createElement('button');button.type='button';button.style.background=a;button.title=name;button.setAttribute('aria-label',name+' leaves');button.setAttribute('aria-pressed','false');button.onclick=()=>{if(recording)return;themes[theme][0]=a;themes[theme][1]=b;for(const el of leafBox.children)el.setAttribute('aria-pressed',String(el===button));build()};leafBox.append(button)}
