@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.0-rc6
+Add independent deployed-site smoke workflow and version reporting. RC4 passed all five qualification jobs. Physical device, license and independent GLB viewer gates remain open.
+
 ## 1.0.0-rc5
 CI checks browser integrity attributes against verified package bytes and rejects unexpected external script counts. Synchronize release documentation and version metadata.
 
