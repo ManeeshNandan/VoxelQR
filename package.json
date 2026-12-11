@@ -1,0 +1,13 @@
+{
+  "name": "voxelqr",
+  "version": "1.0.0-rc2",
+  "private": true,
+  "dependencies": {
+    "qrcode-generator": "1.4.4",
+    "three": "0.160.1",
+    "jsqr": "1.4.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.51.1"
+  }
+}
