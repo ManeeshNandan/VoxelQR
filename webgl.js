@@ -20,12 +20,12 @@ function rebuild(){
  const add=(x,y,z,s,c,h=s)=>extra.push({x,y,z,s,h,c});
  add(0,-.045,0,1.16,'#bcb6aa',.08);
  for(let r=0;r<19;r++)for(let c=0;c<19;c++){let x=(c-9)*.06,z=(r-9)*.06,a=rng(r*19+c+500);add(x,.002,z,.059,['#ddd9d0','#ece9e2','#c9c7bf'][Math.floor(a*3)],.009);if(a>.85&&Math.max(Math.abs(x),Math.abs(z))>.36)add(x,.025,z,.012,theme==='Autumn'?'#bd9a47':'#7a964a',.05);}
- const tree=!['Cyberpunk','Galaxy'].includes(theme);
+ const tree=!['Cyberpunk','Galaxy','Heart','Castle','Pyramid','Flower'].includes(theme);
  if(tree){for(let j=0;j<15;j++)add(Math.sin(j*.4)*.012,j*.035+.02,0,.075-j*.002,p[2],.043);for(let j=0;j<5;j++)for(let k=0;k<7;k++){const a=j*2.4,u=k/7;add(Math.cos(a)*u*.22,.32+u*.19,Math.sin(a)*u*.22,.045,p[2]);}}
  const count=voxels.length, foliage=Math.max(1200,count);
  for(let i=0;i<foliage;i++){const v=voxels[i%count],a=rng(i+22)*Math.PI*2,b=rng(i+900)*2-1,r=Math.cbrt(rng(i+1900)),l=i%5,la=l*2.4;let x=v.x,y=v.z,z=v.y;
  if(tree){const w=theme==='Winter'?.20:.25;x=Math.cos(la)*.12+Math.cos(a)*Math.sqrt(1-b*b)*r*w;z=Math.sin(la)*.12+Math.sin(a)*Math.sqrt(1-b*b)*r*w;y=.57+b*r*.18+(l===0?.10:0);}
- const o={x,y,z,s:tree?.032:.045,c:p[i%2]};if(i<count){start.push(o);end.push({x:(v.c-(n-1)/2)*1.5/(n+8),y:.02,z:(v.r-(n-1)/2)*1.5/(n+8)})}else if(tree)add(x,y,z,o.s,o.c);
+ const o={x,y,z,s:tree?.032:.045,c:p[i%2]};if(i<count){start.push(o);end.push({x:(v.c-(n-1)/2)*1.5/(n+8),y:.02,z:(v.r-(n-1)/2)*1.5/(n+8)})}else add(x,y,z,o.s,o.c);
  }
  for(const m of [mesh,decor])if(m){scene.remove(m);m.dispose();}
  mesh=new T.InstancedMesh(geo,mat,start.length);decor=new T.InstancedMesh(geo,mat,extra.length);
