@@ -85,3 +85,19 @@ test('supported video formats decode',async({page})=>{
  execFileSync('ffmpeg',['-v','error','-xerror','-i',path,'-f','null','-']);
  }
 });
+
+test('private text cannot be shared as a URL after changing content type',async({page})=>{
+ await page.goto('http://127.0.0.1:8000/');
+ await page.locator('#content-type').selectOption('text');
+ await page.locator('#url').fill('https://example.org/private');
+ await page.getByRole('button',{name:'Generate QR'}).click();
+ await page.locator('#content-type').selectOption('url');
+ await page.locator('#share-design').click();
+ await expect(page.locator('#status')).toContainText('Sharing is restricted');
+});
+test('untrusted design fragments do not navigate or execute',async({page})=>{
+ const fragment=new URLSearchParams({design:JSON.stringify({theme:'Sakura',url:'javascript:alert(1)'})}).toString();
+ await page.goto('http://127.0.0.1:8000/#'+fragment);
+ await expect(page.locator('#status')).toContainText('Invalid design link');
+ expect(await page.locator('#url').inputValue()).toBe('https://example.com');
+});
