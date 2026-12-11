@@ -2,6 +2,9 @@
 
 Browser-based artistic QR studio. Paste an HTTP(S) URL, select a voxel scene, and transform it into a conventional QR code. Seven visual palettes, PNG/JPG/SVG QR export, PNG artwork, and WebM morph export on compatible browsers.
 
+## Version 0.4
+Optional live weather (leaves, rain, snow), breeze and cinematic orbit; idle effects are capped at approximately 20 FPS and disabled by default. Time-based morph and reduced-motion support. Validate QR uses jsQR 1.4.0 to decode a locally rendered sample and compare its payload. Physical scanner and exported-file checks are still needed.
+
 ## Run
 Serve this directory with `python3 -m http.server 8000` and open http://localhost:8000. Internet access is needed to load the pinned qrcode-generator CDN dependency. No URL is sent to a QR generation server.
 
@@ -9,4 +12,4 @@ Serve this directory with `python3 -m http.server 8000` and open http://localhos
 Push the files to a new GitHub repository. In Settings → Pages, select Deploy from a branch, main, /(root).
 
 ## Limitations
-Version 0.3 introduces an optional Three.js WebGL renderer with instanced voxels, dynamic shadows, rotation and zoom. Canvas rendering remains available as a fallback. Three.js 0.160.1 is loaded from a pinned CDN URL. The flattened QR has a four-module quiet zone and H-level error correction. Artwork is decorative, not intended for scanning. PNG artwork uses preview resolution. WebM support depends on the browser; GIF/GLB export is not implemented. Browser, GPU performance and physical scanner qualification are pending. Third-party QR dependency: qrcode-generator (MIT).
+Version 0.4 introduces an optional Three.js WebGL renderer with instanced voxels, dynamic shadows, rotation and zoom. Canvas rendering remains available as a fallback. Three.js 0.160.1 is loaded from a pinned CDN URL. The flattened QR has a four-module quiet zone and H-level error correction. Artwork is decorative, not intended for scanning. PNG artwork uses preview resolution. WebM support depends on the browser; GIF/GLB export is not implemented. Browser, GPU performance and physical scanner qualification are pending. Third-party QR dependency: qrcode-generator (MIT).
