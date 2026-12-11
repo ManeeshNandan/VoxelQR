@@ -10,5 +10,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check app.js && node --check webgl.js && node --check exports.js && node --check payload.js
+      - run: node --check app.js && node --check webgl.js && node --check exports.js && node --check payload.js && node --check interface.js
       - run: node --test tests/*.test.cjs
