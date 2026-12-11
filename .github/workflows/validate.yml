@@ -13,6 +13,16 @@ jobs:
       - run: node --check app.js && node --check webgl.js && node --check exports.js && node --check payload.js && node --check interface.js
       - run: node --test tests/*.test.cjs
   browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium
+            engine: chromium
+          - project: firefox
+            engine: firefox
+          - project: webkit-mobile
+            engine: webkit
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +30,12 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --package-lock=false @playwright/test@1.51.1
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: npx playwright test
+      - run: npx playwright test --project=${{ matrix.project }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failure-${{ matrix.project }}
+          path: test-results/
+          if-no-files-found: ignore
