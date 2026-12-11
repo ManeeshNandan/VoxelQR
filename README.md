@@ -4,7 +4,7 @@
 
 [Launch VoxelQR](https://maneeshnandan.github.io/VoxelQR/) · [CI results](https://github.com/ManeeshNandan/VoxelQR/actions) · [Changelog](CHANGELOG.md)
 
-**Status:** 1.0.0-rc5, feature-frozen release candidate. Not yet a qualified stable release.
+**Status:** 1.0.0-rc6, feature-frozen release candidate. Not yet a qualified stable release.
 
 ## Features
 
@@ -44,7 +44,7 @@ WebGL is optional for the preview but required for native artwork, transparent a
 
 ## Deployment
 
-GitHub Pages: deploy from main, repository root. No backend or build step required.
+GitHub Pages: deploy from main, repository root. No backend or build step required. The Live Pages smoke workflow verifies deployed QR generation and decoding independently and logs the observed version; run it manually after deployment.
 
 ## Dependencies
 
