@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.0
+First stable-version source publication at maintainer request following successful RC6 CI and reported user testing. All 11 themes, seven payload types and nine export paths retained. Professional README and automated screenshot capture added. Exact final commit qualification and formal release tag remain separate.
+
 ## 1.0.0-rc6
 Add independent deployed-site smoke workflow and version reporting. RC4 passed all five qualification jobs. Physical device, license and independent GLB viewer gates remain open.
 
