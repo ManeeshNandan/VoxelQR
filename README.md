@@ -4,7 +4,7 @@
 
 [Launch VoxelQR](https://maneeshnandan.github.io/VoxelQR/) · [CI results](https://github.com/ManeeshNandan/VoxelQR/actions) · [Changelog](CHANGELOG.md)
 
-**Status:** 1.0.0-rc1, feature-frozen release candidate. Not yet a qualified stable release.
+**Status:** 1.0.0-rc2, feature-frozen release candidate. Not yet a qualified stable release.
 
 ## Features
 
@@ -48,6 +48,6 @@ GitHub Pages: deploy from main, repository root. No backend or build step requir
 
 ## Dependencies
 
-qrcode-generator 1.4.4 (MIT), Three.js 0.160.1 (MIT), jsQR 1.4.0 (Apache-2.0). Test tooling: Playwright and FFmpeg. Dependency vulnerability assessment and independent license review remain release gates.
+qrcode-generator 1.4.4 (MIT), Three.js 0.160.1 (MIT), jsQR 1.4.0 (Apache-2.0). Test tooling: Playwright and FFmpeg. Runtime dependency inventory is pinned in package.json; CI runs npm audit for high/critical runtime advisories. CDN byte integrity, independent license review and audit results remain release gates.
 
 Report security issues privately using GitHub's private vulnerability reporting if enabled; avoid posting sensitive payloads publicly.
