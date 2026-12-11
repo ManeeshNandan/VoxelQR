@@ -2,6 +2,9 @@
 
 Browser-based artistic QR studio. Paste an HTTP(S) URL, select a voxel scene, and transform it into a conventional QR code. Eleven scene themes, PNG/JPG/SVG QR export, PNG artwork, and WebM morph export on compatible browsers.
 
+## Version 0.6
+GIF morph (320 px, 25 frames, fixed 256-color palette), static GLB model, transparent and native-resolution artwork PNG via WebGL, configurable artwork background, and experimental rounded/circular/diamond QR modules. SVG retains square modules; validate styled raster QR before use. GPU limits and browser compatibility apply. Logo integration is not implemented.
+
 ## Version 0.5
 Heart, Castle, Pyramid and Flower sculptures; MP4 recording where supported by MediaRecorder; shareable design links containing the URL and palette in the fragment. Artwork can be upscaled to the selected export resolution (not native high-resolution rendering). The new sculpture themes require WebGL for their detailed appearance.
 
@@ -15,4 +18,4 @@ Serve this directory with `python3 -m http.server 8000` and open http://localhos
 Push the files to a new GitHub repository. In Settings → Pages, select Deploy from a branch, main, /(root).
 
 ## Limitations
-Version 0.4 introduces an optional Three.js WebGL renderer with instanced voxels, dynamic shadows, rotation and zoom. Canvas rendering remains available as a fallback. Three.js 0.160.1 is loaded from a pinned CDN URL. The flattened QR has a four-module quiet zone and H-level error correction. Artwork is decorative, not intended for scanning. PNG artwork is upscaled from preview resolution. WebM support depends on the browser; GIF/GLB export is not implemented. Browser, GPU performance and physical scanner qualification are pending. Third-party QR dependency: qrcode-generator (MIT).
+Version 0.4 introduces an optional Three.js WebGL renderer with instanced voxels, dynamic shadows, rotation and zoom. Canvas rendering remains available as a fallback. Three.js 0.160.1 is loaded from a pinned CDN URL. The flattened QR has a four-module quiet zone and H-level error correction. Artwork is decorative, not intended for scanning. PNG artwork uses native WebGL resolution when available, otherwise upscaling. WebM and MP4 support depend on the browser. GIF and GLB compatibility tests remain pending. Browser, GPU performance and physical scanner qualification are pending. Third-party QR dependency: qrcode-generator (MIT).
